@@ -142,6 +142,21 @@ def test_redirected_trial_cannot_change_users_under_one_root(tmp_path, monkeypat
         frame_path(root, approved, approved / "1.png")
 
 
+def test_decoder_errors_do_not_reveal_private_folders(monkeypatch):
+    from src.experiments.p54_cache import Dispatcher
+
+    d = Dispatcher.__new__(Dispatcher)
+
+    def bad_decode(*args):
+        raise FileNotFoundError("watch_tv/user1/session.jpg")
+
+    monkeypatch.setattr(d, "_frame", bad_decode)
+    with pytest.raises(ValueError, match="unavailable or unauthorized") as error:
+        d.frame("ABC", "p12_thermal_input", "unused", 0)
+    assert "watch_tv" not in str(error.value)
+    assert error.value.__suppress_context__
+
+
 def test_trial_and_frame_paths_are_bound_to_their_row(tmp_path):
     from src.experiments.p54_cache import frame_path, trial
 

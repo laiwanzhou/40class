@@ -168,7 +168,7 @@ I1 使用最终分组器拟合时的同一张训练特征表，为每个样本�
 
 ## 七、规划证据（Planning Evidence）
 
-2026-12-13 实施记录（Execution Record）见 [P56 验收、运行命令与 R1 复审](../../../reports/P56_preparation.md)。T1、T2 已生成准备产物，仅允许复用公开缓存，旧 P12 select 例外未启用。未开始 T3。
+2026-12-13 实施记录（Execution Record）见 [P56 验收、运行命令与 R1 复审](../../../reports/P56_preparation.md)。T1、T2 已生成准备产物，修订后 R1 三项复审通过。仅允许复用公开缓存，旧 P12 select 例外未启用。未开始 T3。
 
 - 已完成 train12 支持核验、缓存可用位检查、折表枚举和独立复核。对照顺序、旧 P12 的条件复用和标签置换测试范围已按复核意见明确。分折 JSON SHA256 为 `efd17c1cdcc13df3872fc54c873f3a9aaa2291a4ff89f8fcf1e1cc88d1ca091e`。独立复核从训练表重算全行／IR／时间，并用 JSON 全十项矩阵复现排序。没有读验证标签或最终样本标签，未启动任何训练。
 - 前置资料可查[缓存来源 P03](../../../../_single_visual_processing_replication/docs/P03_Task2_准备与缓存复用.md)、[视觉教师 P26](../../../../_single_visual_processing_replication/docs/P26_Task4_视觉教师目标恢复.md)、[运动缓存 P31](../../../../_single_visual_processing_replication/docs/P31_Task6_运动缓存与源转换.md)、[RF P32](../../../../_single_visual_processing_replication/docs/P32_Task7_IMU随机森林教师.md)、[运动训练 P35](../../../../_single_visual_processing_replication/docs/P35_Task8_IR监督恢复与重训.md)、[重建配方 P41](../../../../_single_visual_processing_replication/docs/P41_Task11_近似复刻规格与配置冻结.md)与[迁移 P46](../../../../_single_visual_processing_replication/docs/P46_项目目录迁移与历史身份兼容.md)。
