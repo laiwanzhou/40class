@@ -1,0 +1,93 @@
+{
+  "state": "prepared",
+  "protocol_sha256": "b1c66cc51709b26c39ee594aa5b70ae0e4e7f802955632e24e0d08be3fb5ca85",
+  "training_rows": 2039,
+  "validation_rows": 388,
+  "folds": {
+    "A": {
+      "fit": 1352,
+      "held": 687,
+      "valid_ir": 675,
+      "supported": 672,
+      "gate_ceiling": 672,
+      "missing": [
+        25
+      ]
+    },
+    "B": {
+      "fit": 1386,
+      "held": 653,
+      "valid_ir": 645,
+      "supported": 645,
+      "gate_ceiling": 645,
+      "missing": []
+    },
+    "C": {
+      "fit": 1340,
+      "held": 699,
+      "valid_ir": 637,
+      "supported": 637,
+      "gate_ceiling": 636,
+      "missing": []
+    }
+  },
+  "public_record_count": 23,
+  "forbidden_open_attempts": 0,
+  "train_label_opens": 1,
+  "batch_rows": 17,
+  "batch_mismatches": 0,
+  "search": {
+    "evaluated": 5775,
+    "ir_feasible": 536,
+    "all_feasible": 263,
+    "objective": [
+      0.0250783699,
+      38,
+      46
+    ],
+    "held": [
+      [
+        "user1",
+        "user2",
+        "user9",
+        "user18"
+      ],
+      [
+        "user3",
+        "user8",
+        "user19",
+        "user21"
+      ],
+      [
+        "user5",
+        "user16",
+        "user20",
+        "user22"
+      ]
+    ]
+  },
+  "sha256": {
+    "protocol/identity.json": "7b95db23b98a0220860b966072d358059c2a96c093c295a00927607eee62e94e",
+    "protocol/split.json": "5cebe54e7ca199cef78ebcce0f412fdde97d4eccd7bb10c6e1894939e308e645",
+    "protocol/support.json": "f6da81e97029bd717546006c59cbcafe2e942c5cca37445a42871decd4ae05a1",
+    "protocol/lineage_rules.json": "f7cfda63805116b79d02655d3240dda5bd4b36b3e9ff1b7928aa953456bd0cbb",
+    "cache_inventory.json": "38a5e18262c9a697a6facd1e8af92cfb024ef58a9e048fef5259e4961cdceb3d",
+    "batch_diff.json": "043360ff57e9bbc6cc52d432ac7259a78a83ff91638d1c2d4c173a7dc67bc465"
+  },
+  "disk": {
+    "free_gib": 20.56,
+    "reserve_gib": 20,
+    "training_minimum_gib": 7.7,
+    "minimum_shortfall_gib": 7.14,
+    "fits_lower_bound": false,
+    "additional_unpriced": [
+      "RF",
+      "sequence",
+      "temporary_writes",
+      "frames"
+    ]
+  },
+  "python": "3.12.9",
+  "numpy": "2.2.5",
+  "seconds": 2.982
+}

@@ -1,2 +1,3 @@
 # Preserve byte-exact audit snapshots.
 reports/audit_inputs/** -text whitespace=cr-at-eol
+metadata/splits/P54_train12_folds.json -text
