@@ -165,12 +165,15 @@ def _validate_declaration(key, node, public_assets):
     if public:
         holders = _unique(node["holder_users"], "holder_users")
         digest = node["sha256"]
+        trusted = public_assets.get(key)
         if (
-            not holders
+            not isinstance(trusted, Mapping)
             or not holders <= _users("ABCV")
             or type(digest) is not str
             or not re.fullmatch("[0-9a-f]{64}", digest)
-            or public_assets.get(key) != digest
+            or trusted.get("sha256") != digest
+            or trusted.get("usage") != ("rows" if holders else "initializer")
+            or _unique(trusted.get("holder_users"), "trusted holders") != holders
         ):
             raise ValueError(f"unapproved public asset {key}")
     for field in _LEARNING:
@@ -227,21 +230,24 @@ def _validate_scope(key, node, parents, supervised):
 
     if not any(fit == _users(s) or (len(s) == 1 and fit <= _users(s)) for s in _SOURCES):
         raise ValueError(f"noncanonical fit users at {key}")
+    if not any(p["role"] != "public" or p["holder_users"] for p in parents):
+        raise ValueError(f"model without population at {key}")
     for parent in parents:
         if parent["role"] == "public":
-            if not fit <= set(parent["holder_users"]):
+            if parent["holder_users"] and not fit <= set(parent["holder_users"]):
                 raise ValueError(f"public inputs missing fit users at {key}")
         elif parent["role"] not in {"fit", "bank"} or not set(parent["predict_users"]) <= fit:
             raise ValueError(f"illegal fit input at {key}")
 
 
 def audit(
-    folds, nodes: Mapping[str, Mapping], target: str, *, public_assets: Mapping[str, str]
+    folds, nodes: Mapping[str, Mapping], target: str, *, public_assets: Mapping[str, Mapping]
 ) -> dict:
     """Audit a proposal DAG without opening inputs or granting any access.
 
     The caller supplies verified direct records and an independent mapping of
-    public asset IDs to SHA-256 digests. Only fit and group nodes can declare
+    public asset IDs to digests, holders and uses from Assets.training_assets().
+    Only fit and group nodes can declare
     learning users. Bank and proposal IDs encode their prediction directions.
     Each returned closure includes the node's own direct users.
     """

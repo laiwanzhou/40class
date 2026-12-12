@@ -294,7 +294,13 @@ class Assets:
                         or self._records[alias]["config"]["role"] != role
                     ):
                         raise ValueError("imported weight differs from receipt")
-                self._verify(path, digest)
+                # The v3 weights and imported initializer can be two hardlinks.
+                stamp = None
+                if role != "mc3":
+                    imported, _, imported_stamp = self._files[alias][path.name]
+                    if path.samefile(imported):
+                        stamp = imported_stamp
+                self._verify(path, digest, stamp)
                 if self._verified[path][1][2] != item["bytes"]:
                     raise ValueError("weight size differs from receipt")
                 weights[path.name] = {
@@ -409,16 +415,47 @@ class Assets:
             if self._verified[path][:2] != (digest, stamp):
                 raise ValueError("public payload changed during verification")
             return
-        if stat.st_size > 16 * 1024**2 and path.suffix in {".npy", ".npz", ".pth", ".safetensors"}:
-            mode = (
-                "inherited_digest_and_stamp" if historical else "inherited_digest_session_stat_only"
-            )
+        if (
+            historical
+            and stat.st_size > 16 * 1024**2
+            and path.suffix in {".npy", ".npz", ".pth", ".safetensors"}
+        ):
+            mode = "inherited_digest_and_stamp"
         else:
             with path.open("rb") as handle:
                 if hashlib.file_digest(handle, "sha256").hexdigest() != digest:
                     raise ValueError("public payload digest mismatch")
             mode = "sha256"
         self._verified[path] = digest, stamp, mode
+
+    def training_assets(self):
+        """Trusted graph roots. Public descriptors alone cannot confer row access."""
+        if not self._rows_verified:
+            raise ValueError("public populations have not been verified")
+        roots = {}
+        for alias, record in self._records.items():
+            owners = record["predict_users"]
+            if alias in _PUBLIC_WEIGHTS or alias == "reconstructed_imagenet_initializer":
+                usage = "initializer"
+            elif owners:
+                usage = "rows"
+            elif alias.startswith("recording_metadata_"):
+                partition = alias.removeprefix("recording_metadata_")
+                if record["config"]["partition"] != partition:
+                    raise ValueError("unexpected metadata partition")
+                owners = self._records["manifest_" + partition]["predict_users"]
+                usage = "rows"
+            else:
+                continue
+            roots[alias] = dict(
+                sha256=self._refs[alias][1], holder_users=sorted(owners), usage=usage
+            )
+        roots["mc3_initializer"] = dict(
+            sha256=self._weights["files"]["mc3_18-a90a0ba3.pth"]["sha256"],
+            holder_users=[],
+            usage="initializer",
+        )
+        return roots
 
     def inventory(self):
         records = {}
@@ -447,5 +484,6 @@ class Assets:
             "records": records,
             "rows_verified": self._rows_verified,
             "weights": self._weights,
+            "training_assets": self.training_assets(),
             "motion_record_sha256": self._refs["motion_windows"][1],
         }

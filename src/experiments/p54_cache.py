@@ -169,11 +169,28 @@ def trial(path, sid, role):
         return {key: _readonly(z[key]) for key in TRIAL_FIELDS[role]}
 
 
-def frame_path(root, folder, path):
-    frame = Path(path).resolve(strict=True)
-    owner = Path(folder).resolve(strict=True)
+def _physical(path):
+    """Translate only the approved legacy prefix. No redirects beneath that prefix."""
+    logical = Path(path)
+    historical = Path("D:/work/2026.7.14_kaggle")
+    if logical.is_relative_to(historical):
+        if not historical.samefile(OLD.parent):
+            raise ValueError("invalid historical root")
+        logical = OLD.parent / logical.relative_to(historical)
     if (
-        not owner.is_relative_to(root.resolve(strict=True))
+        not logical.is_absolute()
+        or ".." in logical.parts
+        or logical.resolve(strict=True) != logical
+    ):
+        raise ValueError("redirected raw input")
+    return logical
+
+
+def frame_path(root, folder, path):
+    frame = _physical(path)
+    owner = _physical(folder)
+    if (
+        not owner.is_relative_to(_physical(root))
         or frame.parent != owner
         or frame.suffix.lower() not in {".jpg", ".jpeg", ".png"}
         or not frame.is_file()
@@ -340,6 +357,14 @@ class Dispatcher:
 
     def frame(self, source, role, sid, number, *, users=None):
         """Raw, unaugmented RGB pixels. No path, filename, EXIF or trial metadata."""
+        try:
+            return self._frame(source, role, sid, number, users)
+        except (OSError, IndexError, ValueError, RuntimeError) as error:
+            raise ValueError(
+                f"unavailable or unauthorized frame ({type(error).__name__})"
+            ) from None
+
+    def _frame(self, source, role, sid, number, users):
         from PIL import Image
 
         _indices(
@@ -361,9 +386,9 @@ class Dispatcher:
             frame = frame_path(base / "Depth_Color", folder, desc["depth_frames"][number])
         else:
             folder = Path(self._thermal[i]["thermal_path"])
-            if folder != Path(desc["thermal_dir"]) or not folder.resolve(
-                strict=True
-            ).is_relative_to((base / "Thermal").resolve(strict=True)):
+            if folder != Path(desc["thermal_dir"]) or not _physical(folder).is_relative_to(
+                _physical(base / "Thermal")
+            ):
                 raise ValueError("foreign thermal directory")
             paths = sorted(
                 p for p in folder.iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png")

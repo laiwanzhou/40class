@@ -48,3 +48,8 @@ def test_disk_reserve_blocks_larger_runs():
     assert disk_budget(20.82, 20)["minimum_shortfall_gib"] == 6.88
     assert not disk_budget(20.82, 20)["fits_lower_bound"]
     assert disk_budget(50, 20)["fits_lower_bound"]
+    budget = disk_budget(28, 20)
+    assert 10 < budget["estimated_peak_gib"] < 13
+    assert not budget["fits_estimated_peak"]
+    assert budget["peak_components_gib"]["new_frame_cache"] == 0
+    assert budget["peak_shortfall_gib"] > 2

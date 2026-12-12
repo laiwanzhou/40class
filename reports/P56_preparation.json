@@ -1,6 +1,6 @@
 {
   "state": "prepared",
-  "protocol_sha256": "b1c66cc51709b26c39ee594aa5b70ae0e4e7f802955632e24e0d08be3fb5ca85",
+  "protocol_sha256": "64783acbf86eb37500c88320ff235080b306a6a451469f75e885e3822a106c3a",
   "training_rows": 2039,
   "validation_rows": 388,
   "folds": {
@@ -67,27 +67,33 @@
     ]
   },
   "sha256": {
-    "protocol/identity.json": "7b95db23b98a0220860b966072d358059c2a96c093c295a00927607eee62e94e",
-    "protocol/split.json": "5cebe54e7ca199cef78ebcce0f412fdde97d4eccd7bb10c6e1894939e308e645",
-    "protocol/support.json": "f6da81e97029bd717546006c59cbcafe2e942c5cca37445a42871decd4ae05a1",
-    "protocol/lineage_rules.json": "f7cfda63805116b79d02655d3240dda5bd4b36b3e9ff1b7928aa953456bd0cbb",
-    "cache_inventory.json": "38a5e18262c9a697a6facd1e8af92cfb024ef58a9e048fef5259e4961cdceb3d",
-    "batch_diff.json": "043360ff57e9bbc6cc52d432ac7259a78a83ff91638d1c2d4c173a7dc67bc465"
+    "protocol/identity.json": "031c516bfa6c43adb0cac7cb2b8db7140bfda2205b018168be2c43779be38100",
+    "protocol/split.json": "311934de6ecbfdb2b35759ffb1507539d85b940b9aca6f22e329918c1a641b64",
+    "protocol/support.json": "fffc541a2548ccde1341836cc2fd3ac30386e3a8a47eac3df95463ac5a44bf8c",
+    "protocol/lineage_rules.json": "6ccd357d214484ca1a6641589471be49a0d99b344c3cd1f983ee6db8d213d3a1",
+    "cache_inventory.json": "7ebf1d7ca24161caa3a3c72a8def770839243ac01bf7d9649665f81094e37d18",
+    "batch_diff.json": "c7b822b95e8d7054e1ca33b8f07e29e6d85c97302b9ab679a9a0c3f930a34e0f"
   },
   "disk": {
-    "free_gib": 20.56,
+    "free_gib": 20.55,
     "reserve_gib": 20,
     "training_minimum_gib": 7.7,
-    "minimum_shortfall_gib": 7.14,
+    "minimum_shortfall_gib": 7.15,
     "fits_lower_bound": false,
-    "additional_unpriced": [
-      "RF",
-      "sequence",
-      "temporary_writes",
-      "frames"
-    ]
+    "peak_components_gib": {
+      "checkpoints": 7.7,
+      "rf": 0.212,
+      "sequences_and_anchors": 1.319,
+      "temporary_writes": 1.1,
+      "targets_logs_and_events": 1,
+      "new_frame_cache": 0
+    },
+    "estimated_peak_gib": 11.33,
+    "peak_shortfall_gib": 10.78,
+    "fits_estimated_peak": false,
+    "policy": "serial atomic writes, no new frame cache, remeasure before T4"
   },
   "python": "3.12.9",
   "numpy": "2.2.5",
-  "seconds": 2.982
+  "seconds": 2.917
 }

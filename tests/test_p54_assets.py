@@ -261,6 +261,14 @@ def test_verified_dag_returns_only_scoped_files_and_a_path_free_inventory(archiv
     assert inventory["records"]["p29"]["ancestor_supervised_users"] == []
     assert inventory["records"]["p29"]["holder_users"] == ["user1", "user6"]
     assert inventory["records"]["p29"]["parents"][0]["alias"] == "p28"
+    trusted = assets.training_assets()
+    assert trusted["recording_metadata_development2"]["holder_users"] == ["user6"]
+    assert trusted["manifest_development2"]["holder_users"] == ["user6"]
+    assert trusted["pixels"]["holder_users"] == ["user1", "user6"]
+    assert trusted["mc3_initializer"]["usage"] == "initializer"
+    assert trusted["mc3_initializer"]["holder_users"] == []
+    assert "source_ops" not in trusted
+    assert "reconstruction_recipe" not in trusted
 
 
 def replace_root(cfg, refs, alias, **updates):
@@ -300,6 +308,17 @@ def test_eager_indices_lazy_trial_and_deduplicated_validation(archive):
         Assets(cfg)
 
 
+def test_unstamped_large_file_must_match_digest_even_if_the_index_looks_valid(archive):
+    from src.experiments.p54_assets import Assets
+
+    cfg, _, _, run = archive
+    path = run / "fullwindow_features/refit14/full/features.npz"
+    with path.open("ab") as handle:
+        handle.truncate(17 * 1024**2)
+    with pytest.raises(ValueError, match="digest mismatch"):
+        Assets(cfg)
+
+
 def test_large_mapped_array_is_verified_by_stamp(archive):
     from src.experiments.p54_assets import Assets
 
@@ -311,6 +330,7 @@ def test_large_mapped_array_is_verified_by_stamp(archive):
     config = {"backbone_frozen": True, "import_provenance": {"files": {str(p): stamp}}}
     replace_root(cfg, refs, "visual_features", config=config, config_sha256=sha(encoded(config)))
     assets = Assets(cfg)
+    assets.verify_rows(archive[1])
     assert assets.file("visual_features", p.name) == p
     assert (
         assets.inventory()["records"]["visual_features"]["verification"][

@@ -1,6 +1,6 @@
 # P55 三折折外预测实验交接（Grouped OOF Handoff）
 
-2026-12-13 · `experiment/train12-oof-gates` · 当前状态为准备完成（prepared），尚未训练。唯一指导为 [P54 实验计划](../superpowers/plans/P54_train12_oof.md)。旧 P01、P02 仅存于历史归档，不是运行入口。
+2026-12-13 · `experiment/train12-oof-gates` · 当前状态为准备完成（Prepared），尚未训练。唯一指导为 [P54 实验计划](../superpowers/plans/P54_train12_oof.md)。旧 P01、P02 仅存于历史归档。旧选择阶段（Select）模型不作为训练输入。
 
 ## 进度与下一步（Status and Next Step）
 

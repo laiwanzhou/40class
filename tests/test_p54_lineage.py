@@ -192,7 +192,7 @@ def test_no_untrusted_values_or_population_drift_in_access(folds, change):
         Access(folds, train, val)
 
 
-PUBLIC = {"features": "1" * 64}
+PUBLIC = {"features": {"sha256": "1" * 64, "holder_users": users("ABC") + V, "usage": "rows"}}
 
 
 def node(role, *parents, fit="", predict="", **extras):
@@ -223,9 +223,39 @@ def graph():
         "model_C": node("fit", "stats_C", fit="C", adaptation_users=users("C")),
         "stats_C": node("fit", "features", fit="C", normalization_users=users("C")),
         "features": node(
-            "public", origin="public", sha256=PUBLIC["features"], holder_users=users("ABC") + V
+            "public",
+            origin="public",
+            sha256=PUBLIC["features"]["sha256"],
+            holder_users=users("ABC") + V,
         ),
     }
+
+
+def test_cannot_reassign_public_holders_or_treat_receipt_as_rows(folds, graph):
+    from src.experiments.p54_lineage import audit
+
+    for updates in ({"holder_users": V}, {"usage": "metadata"}):
+        lookup = {"features": {**PUBLIC["features"], **updates}}
+        with pytest.raises(ValueError, match="unapproved"):
+            audit(folds, graph, "A", public_assets=lookup)
+    graph["features"]["holder_users"] = users("ABC")
+    with pytest.raises(ValueError, match="unapproved"):
+        audit(folds, graph, "A", public_assets=PUBLIC)
+
+
+def test_global_public_initializer_is_not_a_population(folds, graph):
+    from src.experiments.p54_lineage import audit
+
+    graph["model_B"]["parents"].append("weights")
+    graph["weights"] = node("public", origin="public", sha256="3" * 64, holder_users=[])
+    trusted = {
+        **PUBLIC,
+        "weights": {"sha256": "3" * 64, "holder_users": [], "usage": "initializer"},
+    }
+    audit(folds, graph, "A", public_assets=trusted)
+    graph["model_B"]["parents"] = ["weights"]
+    with pytest.raises(ValueError):
+        audit(folds, graph, "A", public_assets=trusted)
 
 
 def test_audit_rebuilds_supervision_without_counting_raw_cache_owners(folds, graph):
@@ -375,7 +405,7 @@ def test_each_node_must_respect_its_own_role_and_user_boundary(folds, graph, cha
         graph["features"]["fit_users"] = users("C")
         graph["model_B"]["parents"] = ["other"]
         graph["other"] = node(
-            "public", origin="public", sha256=PUBLIC["features"], holder_users=users("B")
+            "public", origin="public", sha256=PUBLIC["features"]["sha256"], holder_users=users("B")
         )
     elif change == "public_predict":
         graph["features"]["predict_users"] = V
@@ -409,7 +439,10 @@ def test_audit_round_trips_all_targets_without_granting_validation_access(
 
     graph = {
         "features": node(
-            "public", origin="public", sha256=PUBLIC["features"], holder_users=users("ABC") + V
+            "public",
+            origin="public",
+            sha256=PUBLIC["features"]["sha256"],
+            holder_users=users("ABC") + V,
         ),
         f"group_{target}": node("group", *training, fit=source),
         f"proposal_{target}": node(

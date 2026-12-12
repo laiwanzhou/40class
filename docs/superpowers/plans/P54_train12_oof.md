@@ -1,6 +1,6 @@
 # P54 固定 user6／7 验证的三折折外监督与门控校准实验计划（Grouped OOF and Gate Calibration）
 
-## Material Passport
+## 材料说明（Material Passport）
 
 | 项目 | 约定 |
 |---|---|
@@ -9,6 +9,13 @@
 | 唯一指导 | 本文件是新实验唯一计划。[分折与支持矩阵](../../../metadata/splits/P54_train12_folds.json) 为配套数据。[P53 审计](../../../../P53_training_audit/P53_队友训练链复审与同样本消融.md) 为立项证据 |
 | 代码基线 | [旧实验工作树](../../../../_single_visual_processing_replication/) 的 `c0b82c82fc44aa4bff7f5c85e4a4939b2de861c0`。旧 P01、P02、P53 与已揭示 run 保持原样 |
 | 建议实施位置 | 已基于该提交建立独立实验分支 `experiment/train12-oof-gates` 和工作树 `_train12_oof_gates`，新输出根 `outputs/p54_train12_oof_v1/`。本分支唯一交接见 [P55](../../handoffs/P55_current_handoff.md) |
+
+### 术语（Glossary）
+
+- 输入包含红外（Infrared，IR）、深度（Depth）、热成像（Thermal）及惯性测量单元（Inertial Measurement Unit，IMU）信号。感兴趣区域（Region of Interest，ROI）由姿态预处理得到，样本标识符（Identifier，ID）只作关联键。
+- 学习与评估涉及知识蒸馏（Knowledge Distillation，KD）、交叉熵（Cross-Entropy，CE）、随机森林（Random Forest，RF）、岭分类器（Ridge）、近邻检索（K-Nearest Neighbors，KNN）、未归一化分数（Logits）、取最大值下标（Argmax）和首选类别准确率（Top-1 Accuracy）。
+- 训练侧涉及标准化器（Scaler）、分类头（Head）、轮次（Epoch）、随机种子（Seed）、随机数生成器（Random Number Generator，RNG）、检查点（Checkpoint）与断点恢复（Resume）。旧选择阶段（Select）及重拟合阶段（Refit）是历史运行（Run）的名称。
+- 序列参数包含间隔（Gap）、三元组（Trigram）、平滑系数（Alpha）与束搜索宽度（Beam Width）。运行侧以命令行接口（Command-Line Interface，CLI）、图形处理器（Graphics Processing Unit，GPU）及安全散列算法（Secure Hash Algorithm，SHA）记录环境和输入身份（Identity）。
 
 ## 一、检验什么（Hypothesis and Endpoints）
 

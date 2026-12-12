@@ -121,6 +121,27 @@ def test_dispatcher_exposes_only_fit_labels_and_valid_times():
         d.batch("BC", "old_predictions", [rows[2]["sample_id"]])
 
 
+def test_redirected_trial_cannot_change_users_under_one_root(tmp_path, monkeypatch):
+    from src.experiments.p54_cache import frame_path
+    from pathlib import Path
+
+    root = tmp_path / "Depth_Color"
+    other = root / "user6"
+    other.mkdir(parents=True)
+    (other / "1.png").touch()
+    approved = root / "user1"
+    original = Path.resolve
+
+    def redirect(p, strict=False):
+        if p.is_relative_to(approved):
+            return original(other / p.relative_to(approved), strict=strict)
+        return original(p, strict=strict)
+
+    monkeypatch.setattr(Path, "resolve", redirect)
+    with pytest.raises(ValueError):
+        frame_path(root, approved, approved / "1.png")
+
+
 def test_trial_and_frame_paths_are_bound_to_their_row(tmp_path):
     from src.experiments.p54_cache import frame_path, trial
 

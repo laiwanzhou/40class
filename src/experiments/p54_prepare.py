@@ -33,13 +33,28 @@ from .p54_support import fit_support, teacher_mask, calibration_mask
 
 def disk_budget(free_gib, reserve):
     lower = 7.7
+    # Seven RF snapshots. Reserve one full train12 sequence + anchors per fit set
+    # (fit population plus exported targets) and one extra set for serial atomic writes.
+    components = dict(
+        checkpoints=lower,
+        rf=round(7 * 31 / 1024, 3),
+        sequences_and_anchors=round(7 * 193 / 1024, 3),
+        temporary_writes=1.1,
+        targets_logs_and_events=1.0,
+        new_frame_cache=0,
+    )
+    peak = round(sum(components.values()), 2)
     return dict(
         free_gib=round(free_gib, 2),
         reserve_gib=reserve,
         training_minimum_gib=lower,
         minimum_shortfall_gib=round(max(0.0, reserve + lower - free_gib), 2),
         fits_lower_bound=free_gib >= reserve + lower,
-        additional_unpriced=["RF", "sequence", "temporary_writes", "frames"],
+        peak_components_gib=components,
+        estimated_peak_gib=peak,
+        peak_shortfall_gib=round(max(0.0, reserve + peak - free_gib), 2),
+        fits_estimated_peak=free_gib >= reserve + peak,
+        policy="serial atomic writes, no new frame cache, remeasure before T4",
     )
 
 

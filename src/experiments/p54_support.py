@@ -122,6 +122,11 @@ def _matrix(values, rows, width):
     return values.astype(np.float64, copy=False)
 
 
+def _prior_arrays(fit, size):
+    probability = np.tile(fit.prior, (size, 1))
+    return probability, np.log(np.maximum(probability, 1e-12))
+
+
 def _prediction(fit, valid, values, temperature, *, neural=False):
     from scipy.special import softmax
 
@@ -130,8 +135,7 @@ def _prediction(fit, valid, values, temperature, *, neural=False):
     if not np.isfinite(temperature) or temperature <= 0:
         raise ValueError("temperature must be finite and positive")
     scores = _matrix(values, valid.sum(), N_CLASSES)
-    prob = np.tile(fit.prior, (len(valid), 1))
-    raw = np.log(np.maximum(prob, 1e-12))
+    prob, raw = _prior_arrays(fit, len(valid))
     logits = raw.copy()
     raw[valid] = scores
     logits[valid] = scores / temperature
@@ -188,8 +192,7 @@ def prior_prediction(fit, input_valid) -> Prediction:
     if not fit.fallback_reason:
         raise ValueError("expected an empty or single-class fit mask")
     valid = _mask(input_valid)
-    prob = np.tile(fit.prior, (len(valid), 1))
-    logits = np.log(np.maximum(prob, 1e-12))
+    prob, logits = _prior_arrays(fit, len(valid))
     return Prediction(
         logits.copy(), logits, prob, fit.fit_present, valid.copy(), fit.fallback_reason
     )
